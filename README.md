@@ -65,4 +65,4 @@ rmdir "$trial"
 - **운영 반영 전** 제품의 필수 검사와 배포 승인을 확인한다. 대상 버전, 정상 동작을 확인할 사용자 작업, 중단 기준, 직전 정상 버전과 복구 방법을 기존 배포 기록에 남긴다. 스키마나 데이터가 바뀌면 이전 버전과의 호환성과 데이터 복구 가능성을 먼저 검증한다.
 - **반영 후** 실제 버전, 오류, 지연, 핵심 작업을 확인한다. 중단 기준을 넘으면 확대를 멈추고 승인된 복구 절차를 따른다. 데이터 손상 가능성이 있으면 추가 쓰기를 차단할 담당자에게 즉시 알린다. 복구 뒤 같은 작업으로 정상 여부를 다시 확인한다.
 
-[조직 기여 안내](https://github.com/Dev-Forge-Regime/.github/blob/main/CONTRIBUTING.md) · [참고한 개발 사례](https://github.com/Dev-Forge-Regime/.github#개발-방식을-정할-때-참고한-사례)
+[조직 기여 안내](https://github.com/Dev-Forge-Regime/.github/blob/main/CONTRIBUTING.md)
