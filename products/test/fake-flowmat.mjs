@@ -1,4 +1,4 @@
-// A made-up FlowMat for products/try.sh: one person, one project, and the few answers the CRM and the MES ask of it. As in the real
+// A made-up FlowMat for products/try.sh: one person, one project, and the few answers the CRM, the MES and the ERP ask of it. As in the real
 // one, the sign-in is a cookie for /api/auth that is good for one refresh, and everything else wants the access token.
 import { createServer } from 'node:http'
 import { randomUUID } from 'node:crypto'

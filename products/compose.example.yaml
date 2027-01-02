@@ -1,4 +1,4 @@
-# The CRM and the MES, each with a database of its own, behind one site with FlowMat: FlowMat at /, the CRM at /crm/, the MES at /mes/.
+# The CRM, the MES and the ERP, each with a database of its own, behind one site with FlowMat: FlowMat at /, the CRM at /crm/, the MES at /mes/, the ERP at /erp/.
 # An example to copy and change, not a deployment of ours (README.md). Settings: copy env.example to .env and fill it in.
 #   docker compose -f products/compose.example.yaml --env-file products/.env up -d --wait
 # The service names are those of each product's own example, so its back-up and restore scripts work here too.
@@ -48,6 +48,24 @@ services:
       MES_ZONE: ${MES_ZONE:-Asia/Seoul}
       FLOWMAT_API_BASE_URL: ${FLOWMAT_ORIGIN}/api
 
+  erp-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_DB: erp, POSTGRES_USER: erp, POSTGRES_PASSWORD: '${ERP_DB_PASSWORD:?Set ERP_DB_PASSWORD}' }
+    volumes: [ erp-data:/var/lib/postgresql/data ]
+    healthcheck: { test: [ CMD, pg_isready, -h, 127.0.0.1, -U, erp ], interval: 5s, retries: 10 }
+
+  erp:
+    <<: *service
+    image: ${ERP_IMAGE:?Set ERP_IMAGE}
+    depends_on: { erp-db: { condition: service_healthy } }
+    environment:
+      ERP_DB_URL: jdbc:postgresql://erp-db:5432/erp
+      ERP_DB_USERNAME: erp
+      ERP_DB_PASSWORD: ${ERP_DB_PASSWORD}
+      ERP_ZONE: ${ERP_ZONE:-Asia/Seoul}
+      FLOWMAT_API_BASE_URL: ${FLOWMAT_ORIGIN}/api
+
   # It does not wait for the products: FlowMat must stay reachable while one of them is down.
   proxy:
     image: caddy:2-alpine
@@ -62,4 +80,5 @@ services:
 volumes:
   crm-data:
   mes-data:
+  erp-data:
   caddy-data:
