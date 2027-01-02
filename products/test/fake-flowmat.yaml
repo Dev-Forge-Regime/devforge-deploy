@@ -1,0 +1,7 @@
+# For products/try.sh only: a made-up FlowMat in place of a real one. The path counts from products/, where the first compose file is.
+services:
+  flowmat:
+    image: node:22-alpine
+    init: true
+    command: [ node, /fake-flowmat.mjs ]
+    volumes: [ ./test/fake-flowmat.mjs:/fake-flowmat.mjs:ro ]

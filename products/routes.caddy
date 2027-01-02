@@ -1,0 +1,30 @@
+# The CRM's and the MES's paths on FlowMat's site. Import it in the site block before the block that serves FlowMat, because the CRM's
+# API paths begin with /api/ as FlowMat's do. The proxy must share a network with the services crm and mes.
+@crm path /crm /crm/*
+handle @crm {
+	header X-Content-Type-Options nosniff
+	header X-Frame-Options DENY
+	header Referrer-Policy strict-origin-when-cross-origin
+	reverse_proxy crm:8081
+}
+
+@crmApi path /api/crm-* /api/opportunities /api/opportunities/*
+handle @crmApi {
+	# The CRM's service has no /api of its own.
+	uri strip_prefix /api
+	reverse_proxy crm:8081
+}
+
+@mes path /mes /mes/*
+handle @mes {
+	header X-Content-Type-Options nosniff
+	header X-Frame-Options DENY
+	header Referrer-Policy strict-origin-when-cross-origin
+	reverse_proxy mes:8082
+}
+
+# handle_path takes /mes-api away first; "uri strip_prefix" would run after the rewrite, whatever order they are written in.
+handle_path /mes-api/* {
+	rewrite * /api{uri}
+	reverse_proxy mes:8082
+}
