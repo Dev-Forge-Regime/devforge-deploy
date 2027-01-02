@@ -27,6 +27,9 @@ products/try.sh
 1. `env.example`을 `.env`로 복사해 채운다. `.env`는 커밋하지 않는다. `FLOWMAT_ORIGIN`에는 컨테이너에서 닿는 FlowMat 주소를 적는다.
 2. `docker compose -f products/compose.example.yaml --env-file products/.env up -d --wait`
 
+> [!CAUTION]
+> FlowMat 안의 영업 관리도 `/api/crm-*`와 `/api/opportunities`를 쓴다. 그래서 이 경로를 넣는 순간 FlowMat의 영업 관리 화면도 새 CRM의 DB를 본다. 이미 쓰던 기록은 FlowMat DB에 그대로 있지만 화면에는 보이지 않고, 새로 쓴 것은 새 DB에만 쌓인다. 쓰던 기록이 있으면 먼저 [이전 절차](https://github.com/Dev-Forge-Regime/flowmat-crm/blob/main/docs/migration.md)를 밟는다. MES의 경로는 FlowMat과 겹치지 않는다.
+
 FlowMat은 이 파일에 들어 있지 않다. 이미 Caddy로 FlowMat을 열어 두었다면 `proxy`를 빼고 [`routes.caddy`](routes.caddy)만 그 사이트 블록에 넣는다.
 
 - `import routes.caddy`는 FlowMat의 `/api`로 보내는 블록보다 **앞에** 둔다.
