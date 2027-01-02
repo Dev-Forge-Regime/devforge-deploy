@@ -1,5 +1,5 @@
-# The CRM's and the MES's paths on FlowMat's site. Import it in the site block before the block that serves FlowMat, because the CRM's
-# API paths begin with /api/ as FlowMat's do. The proxy must share a network with the services crm and mes.
+# The CRM's, the MES's and the ERP's paths on FlowMat's site. Import it in the site block before the block that serves FlowMat, because the CRM's
+# API paths begin with /api/ as FlowMat's do. The proxy must share a network with the services crm, mes and erp.
 @crm path /crm /crm/*
 handle @crm {
 	header X-Content-Type-Options nosniff
@@ -27,4 +27,22 @@ handle @mes {
 handle_path /mes-api/* {
 	rewrite * /api{uri}
 	reverse_proxy mes:8082
+}
+
+redir /erp /erp/
+handle /erp/* {
+	rewrite * /api{uri}
+	header X-Content-Type-Options nosniff
+	header X-Frame-Options DENY
+	header Referrer-Policy strict-origin-when-cross-origin
+	reverse_proxy erp:8083
+}
+
+# Nothing here is under /api: FlowMat's own ERP keeps those paths.
+handle_path /erp-api/* {
+	rewrite * /api{uri}
+	# The service's own health is for the container only.
+	@health path /api/actuator /api/actuator/*
+	respond @health 404
+	reverse_proxy erp:8083
 }

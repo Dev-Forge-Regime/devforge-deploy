@@ -1,4 +1,4 @@
-# One site for FlowMat, the CRM and the MES.
+# One site for FlowMat, the CRM, the MES and the ERP.
 # SITE is a name such as https://erp.example.com, for which Caddy gets a certificate by itself, or http://localhost for a trial.
 {$SITE} {
 	encode zstd gzip
