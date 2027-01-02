@@ -1,0 +1,9 @@
+# One site for FlowMat, the CRM and the MES.
+# SITE is a name such as https://erp.example.com, for which Caddy gets a certificate by itself, or http://localhost for a trial.
+{$SITE} {
+	encode zstd gzip
+	import routes.caddy
+	handle {
+		reverse_proxy {$FLOWMAT_ORIGIN}
+	}
+}

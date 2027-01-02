@@ -1,0 +1,65 @@
+# The CRM and the MES, each with a database of its own, behind one site with FlowMat: FlowMat at /, the CRM at /crm/, the MES at /mes/.
+# An example to copy and change, not a deployment of ours (README.md). Settings: copy env.example to .env and fill it in.
+#   docker compose -f products/compose.example.yaml --env-file products/.env up -d --wait
+# The service names are those of each product's own example, so its back-up and restore scripts work here too.
+name: flowmat-products
+
+x-service: &service
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [ /tmp ]
+  cap_drop: [ ALL ]
+  security_opt: [ no-new-privileges:true ]
+
+services:
+  crm-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_DB: crm, POSTGRES_USER: crm, POSTGRES_PASSWORD: '${CRM_DB_PASSWORD:?Set CRM_DB_PASSWORD}' }
+    volumes: [ crm-data:/var/lib/postgresql/data ]
+    healthcheck: { test: [ CMD, pg_isready, -h, 127.0.0.1, -U, crm ], interval: 5s, retries: 10 }
+
+  crm:
+    <<: *service
+    image: ${CRM_IMAGE:?Set CRM_IMAGE}
+    depends_on: { crm-db: { condition: service_healthy } }
+    environment:
+      CRM_DB_URL: jdbc:postgresql://crm-db:5432/crm
+      CRM_DB_USERNAME: crm
+      CRM_DB_PASSWORD: ${CRM_DB_PASSWORD}
+      CRM_MASTER: ${CRM_MASTER:-erp}
+      FLOWMAT_API_BASE_URL: ${FLOWMAT_ORIGIN:?Set FLOWMAT_ORIGIN}/api
+
+  mes-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_DB: mes, POSTGRES_USER: mes, POSTGRES_PASSWORD: '${MES_DB_PASSWORD:?Set MES_DB_PASSWORD}' }
+    volumes: [ mes-data:/var/lib/postgresql/data ]
+    healthcheck: { test: [ CMD, pg_isready, -h, 127.0.0.1, -U, mes ], interval: 5s, retries: 10 }
+
+  mes:
+    <<: *service
+    image: ${MES_IMAGE:?Set MES_IMAGE}
+    depends_on: { mes-db: { condition: service_healthy } }
+    environment:
+      MES_DB_URL: jdbc:postgresql://mes-db:5432/mes
+      MES_DB_USERNAME: mes
+      MES_DB_PASSWORD: ${MES_DB_PASSWORD}
+      MES_ZONE: ${MES_ZONE:-Asia/Seoul}
+      FLOWMAT_API_BASE_URL: ${FLOWMAT_ORIGIN}/api
+
+  # It does not wait for the products: FlowMat must stay reachable while one of them is down.
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment: { SITE: '${SITE:-http://localhost}', FLOWMAT_ORIGIN: '${FLOWMAT_ORIGIN}' }
+    ports: [ '${HTTP_PORT:-80}:80', '${HTTPS_PORT:-443}:443' ]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./routes.caddy:/etc/caddy/routes.caddy:ro
+      - caddy-data:/data
+
+volumes:
+  crm-data:
+  mes-data:
+  caddy-data:
